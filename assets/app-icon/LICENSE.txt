@@ -1,0 +1,8 @@
+Khanlume app icon and brand art (khanlume.svg and every file derived from it in this
+directory: khanlume-1024.png, khanlume.icns, khanlume.ico, khanlume-nightly.*,
+khanlume-icon-source.jpg and hicolor/, plus assets/brand/khanlume-symbols.jpg).
+
+This is original Khanlume work, drawn for this project. It is NOT covered by Khanlume's
+MIT OR Apache-2.0 license. It is a trademark of the Khanlume project and may not be used
+to represent a fork or a modified version without permission; replace it with your own icon.
+No ArtCraft brand asset is included.

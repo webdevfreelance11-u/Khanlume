@@ -1,0 +1,123 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_NET_RETRY: "5"
+  CARGO_HTTP_TIMEOUT: "60"
+  RUST_BACKTRACE: "1"
+  KHANLUME_NO_KEYCHAIN: "1"
+
+jobs:
+  build:
+    name: build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Linux system libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake nasm pkg-config \
+            libasound2-dev libudev-dev libdbus-1-dev libdrm-dev libgbm-dev \
+            libpipewire-0.3-dev libgtk-3-dev libx11-dev libxi-dev libxcursor-dev \
+            libxrandr-dev libxkbcommon-dev libwayland-dev libxcb-render0-dev \
+            libxcb-shape0-dev libxcb-xfixes0-dev libgl1-mesa-dev libegl1-mesa-dev
+
+      - name: NASM for aws-lc (Windows)
+        if: runner.os == 'Windows'
+        run: choco install nasm --no-progress -y
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: build-${{ matrix.os }}
+
+      - name: Build the desktop app and the CLI
+        run: cargo build --release -p khanlume -p khanlume-cli
+
+      - name: Upload binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: khanlume-${{ matrix.os }}
+          if-no-files-found: error
+          retention-days: 14
+          path: |
+            target/release/khanlume
+            target/release/khanlume.exe
+            target/release/khanlume-cli
+            target/release/khanlume-cli.exe
+
+  test:
+    name: test (windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: NASM for aws-lc
+        run: choco install nasm --no-progress -y
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: verify-windows
+
+      - name: Test the workspace
+        run: cargo test --workspace --no-fail-fast
+
+  clippy:
+    name: clippy (windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: NASM for aws-lc
+        run: choco install nasm --no-progress -y
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: verify-windows
+
+      - name: Clippy, warnings are errors
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+  fmt:
+    name: fmt
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check

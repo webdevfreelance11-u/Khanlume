@@ -1,0 +1,21 @@
+[package]
+name = "khanlume-analysis"
+description = "Analyzers that turn parsed targets into evidence for Khanlume"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+khanlume-evidence = { workspace = true }
+khanlume-formats = { workspace = true }
+khanlume-disasm = { workspace = true }
+khanlume-js = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+khanlume-testkit = { workspace = true }
