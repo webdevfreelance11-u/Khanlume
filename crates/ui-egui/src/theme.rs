@@ -94,6 +94,14 @@ pub struct Tokens {
     pub accent_soft: Color32,
     /// Text drawn on an `accent` fill.
     pub on_accent: Color32,
+    /// The near end of the brand gradient (deep indigo), for hero panels and the app icon.
+    pub brand_start: Color32,
+    /// The far end of the brand gradient (teal). Only a fill: white on it is below 4.5:1.
+    pub brand_end: Color32,
+    /// The gold accent, for a fill or a mark that is not the only signal.
+    pub gold: Color32,
+    /// Text drawn on a `gold` fill.
+    pub on_gold: Color32,
     pub separator: Color32,
     pub shadow: Color32,
     pub danger: Color32,
@@ -105,9 +113,15 @@ pub struct Tokens {
     pub radius_lg: f32,
 }
 
-/// The app colour: a deep blue (#1659c4). White on it passes WCAG AA; on its bright hover
-/// (#2d81ff) it doesn't.
-pub const BRAND: Color32 = Color32::from_rgb(0x16, 0x59, 0xc4);
+/// The app colour: Khanlume's deep indigo (#2e1f8f). White on it passes WCAG AA; on the brand's
+/// teal end (#0891b2) it does not, so teal is a fill only.
+pub const BRAND: Color32 = Color32::from_rgb(0x2e, 0x1f, 0x8f);
+
+/// The far end of the brand gradient.
+pub const BRAND_END: Color32 = Color32::from_rgb(0x08, 0x91, 0xb2);
+
+/// The brand's gold accent.
+pub const GOLD: Color32 = Color32::from_rgb(0xfb, 0xbf, 0x24);
 
 pub const SEEN_IT: Color32 = Color32::from_rgb(0x3f, 0xb2, 0x7f);
 pub const WORKED_OUT: Color32 = Color32::from_rgb(0x5b, 0x8d, 0xef);
@@ -149,10 +163,14 @@ impl Tokens {
                 text_faint: Color32::from_rgb(0x8d, 0x8d, 0x8d),
                 icon: Color32::from_rgb(0xa8, 0xa8, 0xa6),
                 accent: BRAND,
-                accent_hover: Color32::from_rgb(0x2d, 0x81, 0xff),
-                accent_ink: Color32::from_rgb(0x74, 0xaa, 0xff),
-                accent_soft: Color32::from_rgba_unmultiplied(0x2d, 0x81, 0xff, 44),
+                accent_hover: Color32::from_rgb(0x4a, 0x35, 0xc9),
+                accent_ink: Color32::from_rgb(0xa5, 0xb4, 0xfc),
+                accent_soft: Color32::from_rgba_unmultiplied(0x08, 0x91, 0xb2, 52),
                 on_accent: Color32::WHITE,
+                brand_start: BRAND,
+                brand_end: BRAND_END,
+                gold: GOLD,
+                on_gold: Color32::from_rgb(0x1a, 0x14, 0x00),
                 separator: Color32::from_rgb(0x24, 0x25, 0x27),
                 shadow: Color32::from_black_alpha(120),
                 danger: Color32::from_rgb(0xff, 0x62, 0x59),
@@ -181,10 +199,14 @@ impl Tokens {
                 text_faint: Color32::from_rgb(0x5d, 0x5c, 0x5e),
                 icon: Color32::from_rgb(0x4f, 0x4f, 0x52),
                 accent: BRAND,
-                accent_hover: Color32::from_rgb(0x2d, 0x81, 0xff),
+                accent_hover: Color32::from_rgb(0x3f, 0x2b, 0xa8),
                 accent_ink: BRAND,
-                accent_soft: Color32::from_rgba_unmultiplied(0x2d, 0x81, 0xff, 28),
+                accent_soft: Color32::from_rgba_unmultiplied(0x2e, 0x1f, 0x8f, 30),
                 on_accent: Color32::WHITE,
+                brand_start: BRAND,
+                brand_end: BRAND_END,
+                gold: GOLD,
+                on_gold: Color32::from_rgb(0x1a, 0x14, 0x00),
                 separator: Color32::from_rgb(0xdb, 0xda, 0xd8),
                 shadow: Color32::from_black_alpha(20),
                 danger: Color32::from_rgb(0xb3, 0x26, 0x1e),
@@ -1041,6 +1063,10 @@ mod tests {
             assert!(contrast(t.canvas, t.text) >= 4.5, "{k:?} main buttons");
             assert!(contrast(t.canvas, t.danger) >= 4.5, "{k:?} buttons that delete: {:.2}", contrast(t.canvas, t.danger));
             assert_eq!(t.accent, BRAND);
+            assert_eq!(t.brand_start, BRAND);
+            assert_eq!(t.brand_end, BRAND_END);
+            // Gold is a fill: whatever is drawn on it must still be readable.
+            assert!(contrast(t.on_gold, t.gold) >= 4.5, "{k:?} text on gold: {:.2}", contrast(t.on_gold, t.gold));
         }
     }
 

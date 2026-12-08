@@ -17,6 +17,7 @@ mod failure;
 pub use khanlume_engine::failure_log;
 pub mod http;
 pub mod key_tools;
+pub mod keypool;
 pub mod keys;
 pub mod model;
 pub mod model_options;

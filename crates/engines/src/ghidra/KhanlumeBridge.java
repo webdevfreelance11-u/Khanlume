@@ -1,6 +1,6 @@
-// Craft Anything headless bridge for Ghidra (our own clean-room implementation).
+// Khanlume headless bridge for Ghidra (our own clean-room implementation).
 //
-// Run as a Ghidra post-script: analyzeHeadless ... -postScript CraftAnythingBridge.java <descriptor>
+// Run as a Ghidra post-script: analyzeHeadless ... -postScript KhanlumeBridge.java <descriptor>
 //
 // It opens a loopback TCP socket, writes {"host","port"} to the endpoint file named in the
 // descriptor, accepts exactly one client, and answers newline-delimited JSON requests. Every
@@ -15,7 +15,7 @@
 //
 // Methods: ping, shutdown, native_functions_list, native_function_address, native_function_pseudocode.
 //
-//@category CraftAnything
+//@category Khanlume
 
 import ghidra.app.cmd.disassemble.DisassembleCommand;
 import ghidra.app.cmd.function.CreateFunctionCmd;
@@ -61,7 +61,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.TimeUnit;
 
-public class CraftAnythingBridge extends GhidraScript {
+public class KhanlumeBridge extends GhidraScript {
 
     /** How long making a function on demand may take before the bridge gives up. */
     private static final long CREATE_SECONDS = 60;
@@ -75,7 +75,7 @@ public class CraftAnythingBridge extends GhidraScript {
     public void run() throws Exception {
         String[] args = getScriptArgs();
         if (args.length < 1) {
-            println("CraftAnythingBridge: missing descriptor path");
+            println("KhanlumeBridge: missing descriptor path");
             return;
         }
         String descriptorText = new String(Files.readAllBytes(Paths.get(args[0])), StandardCharsets.UTF_8);
@@ -145,7 +145,7 @@ public class CraftAnythingBridge extends GhidraScript {
 
     private String dispatch(String method, String line) throws NotFound {
         if ("ping".equals(method)) {
-            return "{\"name\":\"CraftAnything bridge\",\"provider\":{\"id\":\"ghidra\",\"version\":\""
+            return "{\"name\":\"Khanlume bridge\",\"provider\":{\"id\":\"ghidra\",\"version\":\""
                 + jsonEscape(ghidra.framework.Application.getApplicationVersion())
                 + "\"},\"read_only\":true,\"analysed\":true,\"analysis_cut_short\":false,\"target\":{\"name\":\""
                 + jsonEscape(currentProgram.getName()) + "\",\"image_base\":\"0x"
@@ -220,7 +220,7 @@ public class CraftAnythingBridge extends GhidraScript {
             throw new NotFound("the address is not in executable memory");
         }
         TimeoutTaskMonitor limit = TimeoutTaskMonitor.timeoutIn(CREATE_SECONDS, TimeUnit.SECONDS, monitor);
-        int tx = currentProgram.startTransaction("Craft Anything: function on demand");
+        int tx = currentProgram.startTransaction("Khanlume: function on demand");
         Function f = null;
         try {
             if (currentProgram.getListing().getInstructionAt(a) == null) {
@@ -253,7 +253,7 @@ public class CraftAnythingBridge extends GhidraScript {
         TimeoutTaskMonitor limit = TimeoutTaskMonitor.timeoutIn(CREATE_SECONDS, TimeUnit.SECONDS, monitor);
         Listing listing = currentProgram.getListing();
         Set<Address> seen = new HashSet<>();
-        int tx = currentProgram.startTransaction("Craft Anything: bound jump tables");
+        int tx = currentProgram.startTransaction("Khanlume: bound jump tables");
         boolean done = false;
         try {
             // Each round can add code with more tables in it; a few rounds cover real functions.
@@ -282,7 +282,7 @@ public class CraftAnythingBridge extends GhidraScript {
                     }
                     if (!d.guarded) {
                         new JumpTable(jmp.getAddress(), new ArrayList<>(targets), true, 0).writeOverride(f);
-                        println("Craft Anything: bounded the jump table at " + jmp.getAddress() + " to " + targets.size() + " entries");
+                        println("Khanlume: bounded the jump table at " + jmp.getAddress() + " to " + targets.size() + " entries");
                     }
                     grew = true;
                 }
@@ -292,7 +292,7 @@ public class CraftAnythingBridge extends GhidraScript {
             done = true;
         } catch (Exception e) {
             // Best effort: everything is undone and the decompile goes ahead as it would have.
-            println("Craft Anything: couldn't bound the jump tables in " + f.getName() + ": " + safe(e.getMessage()));
+            println("Khanlume: couldn't bound the jump tables in " + f.getName() + ": " + safe(e.getMessage()));
         } finally {
             currentProgram.endTransaction(tx, done);
         }

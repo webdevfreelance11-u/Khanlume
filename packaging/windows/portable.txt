@@ -1,0 +1,7 @@
+Khanlume portable mode
+
+While this file sits next to khanlume.exe, Khanlume keeps its settings, logs, projects
+index and engine store in the KhanlumeData folder beside it, and writes nothing to %APPDATA%.
+Copy the whole folder to move Khanlume with its settings.
+
+Delete this file to use the normal per-user settings folder (%APPDATA%\khanlume) instead.
